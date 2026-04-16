@@ -1,0 +1,37 @@
+import pandas as pd
+import requests
+url = 'https://api.open-meteo.com/v1/forecast'
+
+latitude = float(input('informe a latitude desejada'))
+longitude = float(input('informe a longitude desejada'))
+
+parametros = {
+    "latitude": latitude,
+    "longitude": longitude,
+    "current_weather": True,
+    'daily': 'temperature_2m_max,precipitation_sum',
+    'timezone': 'auto'
+}
+
+resposta = requests.get(url, params=parametros)
+
+if resposta.status_code == 200:
+  dados = resposta.json()
+
+  temperatura = dados['current_weather']['temperature']
+  velocidade_vento = dados['current_weather']['windspeed']
+  chuva_diaria = dados['daily']['precipitation_sum']
+  dados_diarios = dados['daily']
+
+  print(dados_diarios)
+  total_chuva = sum(chuva_diaria)
+
+
+else:
+  print(f'Erro ao acessar a API - {resposta.status_code}')
+
+df_dados_clima = pd.DataFrame(dados_diarios)
+df_dados_clima.columns = ["Data", "Temperatura Máxima", "Precipitação em mm"]
+print(f'O total de precipitação de chuva é {total_chuva}mm')
+df_dados_clima.to_csv('relatorio_prof_luiz.csv', index=False)
+df_dados_clima
